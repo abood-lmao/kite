@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Write kite programs, compile them to WebAssembly in your browser, and run them." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 14 16 30 4 14Z' fill='%232f6fde'/%3E%3C/svg%3E" />
+    <title>kite playground</title>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 14 16 30 4 14Z" /></svg>
+        <span class="name">kite</span>
+        <span class="version" id="version"></span>
+      </div>
+      <label class="picker">
+        <span>Example</span>
+        <select id="examples"></select>
+      </label>
+      <div class="spacer"></div>
+      <button id="run" class="primary" type="button" title="Run (Ctrl+Enter)">Run</button>
+      <button id="format" type="button" title="Format (Shift+Alt+F)">Format</button>
+      <button id="share" type="button" title="Copy a link to this program">Share</button>
+      <button id="theme" type="button">Dark</button>
+      <a class="source" href="https://github.com/abood-lmao/kite">Source</a>
+    </header>
+    <main class="layout">
+      <section class="pane" aria-label="Editor">
+        <div id="editor"></div>
+      </section>
+      <section class="pane results" aria-label="Results">
+        <nav class="tabs" role="tablist">
+          <button role="tab" type="button" data-tab="output">Output</button>
+          <button role="tab" type="button" data-tab="problems">Problems <span id="problem-count" class="count"></span></button>
+          <button role="tab" type="button" data-tab="wat">Disassembly</button>
+          <button role="tab" type="button" data-tab="hex">Hex</button>
+        </nav>
+        <pre id="panel-output" class="panel" data-panel="output" role="tabpanel"></pre>
+        <pre id="panel-problems" class="panel" data-panel="problems" role="tabpanel" hidden></pre>
+        <pre id="panel-wat" class="panel" data-panel="wat" role="tabpanel" hidden></pre>
+        <pre id="panel-hex" class="panel" data-panel="hex" role="tabpanel" hidden></pre>
+      </section>
+    </main>
+    <footer class="status" id="status" role="status"></footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

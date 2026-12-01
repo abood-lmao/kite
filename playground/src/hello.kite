@@ -1,0 +1,28 @@
+// Edit this program, then press Run or Ctrl+Enter.
+// The tabs on the right show the WebAssembly the compiler wrote.
+
+enum Shape {
+  Circle(f64),
+  Rect(f64, f64),
+}
+
+fn area(s: Shape) -> f64 {
+  match s {
+    Circle(r) => 3.14159 * r * r,
+    Rect(w, h) => w * h,
+  }
+}
+
+fn main() {
+  let shapes = [Shape.Circle(1.5), Shape.Rect(2.0, 3.0)];
+  var total = 0.0;
+  for s in shapes {
+    total = total + area(s);
+  }
+  print("total area: ");
+  print_f64(total);
+  println("");
+  for i in 1..6 {
+    println(repeat("*", i));
+  }
+}
