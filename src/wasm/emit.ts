@@ -1,4 +1,4 @@
-import type { Block, Expr, FnDecl, ForStmt, IfExpr, IfStmt, Stmt } from '../ast.js';
+import { walkBlock, type Block, type Expr, type FnDecl, type ForStmt, type IfExpr, type IfStmt, type Stmt } from '../ast.js';
 import type { ResolvedFunction, ResolveResult, Symbol } from '../resolve.js';
 import type { TypecheckResult } from '../typecheck.js';
 import { I32, storageSize, wasmValueType, type Type } from '../types.js';
@@ -159,65 +159,17 @@ class Emitter {
       localOf.set(symbol.id, decl.params.length + extra.length);
       extra.push(wasmValueType(this.typed.symbolTypes.get(symbol.id) ?? I32) ?? 'i32');
     };
-    const walkExpr = (expr: Expr): void => {
-      if (expr.kind === 'match') {
-        walkExpr(expr.scrutinee);
+    walkBlock(decl.body, {
+      stmt(stmt) {
+        if (stmt.kind === 'let' || stmt.kind === 'var' || stmt.kind === 'for') add(stmt.name.id);
+      },
+      expr(expr) {
+        if (expr.kind !== 'match') return;
         for (const arm of expr.arms) {
           if (arm.pattern.kind === 'variant') for (const binding of arm.pattern.bindings) add(binding.id);
-          walkExpr(arm.body);
         }
-        return;
-      }
-      if (expr.kind === 'ifExpr') {
-        walkExpr(expr.cond);
-        walkBlock(expr.then);
-        if (expr.else.kind === 'block') walkBlock(expr.else);
-        else walkExpr(expr.else);
-        return;
-      }
-      if (expr.kind === 'blockExpr') {
-        walkBlock(expr.block);
-        return;
-      }
-      for (const child of children(expr)) walkExpr(child);
-    };
-    const walkStmt = (stmt: Stmt): void => {
-      if (stmt.kind === 'let' || stmt.kind === 'var') {
-        walkExpr(stmt.init);
-        add(stmt.name.id);
-        return;
-      }
-      if (stmt.kind === 'for') {
-        walkExpr(stmt.iter);
-        if (stmt.rangeEnd) walkExpr(stmt.rangeEnd);
-        add(stmt.name.id);
-        walkBlock(stmt.body);
-        return;
-      }
-      if (stmt.kind === 'while') {
-        walkExpr(stmt.cond);
-        walkBlock(stmt.body);
-        return;
-      }
-      if (stmt.kind === 'ifStmt') {
-        walkExpr(stmt.cond);
-        walkBlock(stmt.then);
-        if (stmt.else?.kind === 'block') walkBlock(stmt.else);
-        else if (stmt.else) walkStmt(stmt.else);
-        return;
-      }
-      if (stmt.kind === 'return' && stmt.value) walkExpr(stmt.value);
-      if (stmt.kind === 'assign') {
-        walkExpr(stmt.target);
-        walkExpr(stmt.value);
-      }
-      if (stmt.kind === 'exprStmt') walkExpr(stmt.expr);
-    };
-    const walkBlock = (block: Block): void => {
-      for (const stmt of block.stmts) walkStmt(stmt);
-      if (block.tail) walkExpr(block.tail);
-    };
-    walkBlock(decl.body);
+      },
+    });
     return { localOf, extra, paramCount: decl.params.length };
   }
 
@@ -230,7 +182,7 @@ class Emitter {
   private local(identId: number): number {
     const symbol = this.resolved.bindings.get(identId) ?? this.resolved.refs.get(identId);
     const index = symbol ? this.localOf.get(symbol.id) : undefined;
-    if (index === undefined) return this.fresh('i32');
+    if (index === undefined) throw new Error(`internal compiler error: no wasm local for node ${identId}`);
     return index;
   }
 
@@ -643,13 +595,16 @@ class Emitter {
         return;
       }
     }
-    for (const arg of expr.args) this.emitExpr(arg);
-    this.emitExpr(expr.callee);
     const type = this.typeOf(expr.callee);
     if (type.kind !== 'fn') {
       this.code.unreachable();
       return;
     }
+    const target = this.fresh('i32');
+    this.emitExpr(expr.callee);
+    this.code.localSet(target);
+    for (const arg of expr.args) this.emitExpr(arg);
+    this.code.localGet(target);
     const params = type.params.map((param) => wasmValueType(param) ?? 'i32');
     const result = wasmValueType(type.ret);
     this.code.callIndirect(this.mod.internType(params, result ? [result] : []));
@@ -809,9 +764,9 @@ class Emitter {
     }
     const ptr = this.fresh('i32');
     this.code.i32Const(type.info.size).call(F.alloc).localSet(ptr);
-    for (const field of type.info.fields) {
-      const init = expr.fields.find((item) => item.name === field.name);
-      if (!init) continue;
+    for (const init of expr.fields) {
+      const field = type.info.fields.find((item) => item.name === init.name);
+      if (!field) continue;
       this.code.localGet(ptr);
       this.emitExpr(init.value);
       this.store(field.type, field.offset);
@@ -988,75 +943,12 @@ function foldedNegative(expr: Extract<Expr, { kind: 'unary' }>): bigint | null {
   return null;
 }
 
-function children(expr: Expr): Expr[] {
-  switch (expr.kind) {
-    case 'unary':
-    case 'paren':
-    case 'cast':
-      return [expr.expr];
-    case 'binary':
-      return [expr.left, expr.right];
-    case 'call':
-      return [expr.callee, ...expr.args];
-    case 'index':
-      return [expr.object, expr.index];
-    case 'field':
-      return [expr.object];
-    case 'array':
-      return expr.elements;
-    case 'struct':
-      return expr.fields.map((field) => field.value);
-    case 'variant':
-      return expr.args;
-    case 'ifExpr':
-      return expr.else.kind === 'ifExpr' ? [expr.cond, expr.else] : [expr.cond];
-    case 'blockExpr':
-      return expr.block.tail ? [expr.block.tail] : [];
-    default:
-      return [];
-  }
-}
-
 function collectStrings(decl: FnDecl, pool: Pool): void {
-  const visitExpr = (expr: Expr): void => {
-    if (expr.kind === 'string') pool.intern(expr.value);
-    if (expr.kind === 'ifExpr') {
-      visitBlock(expr.then);
-      if (expr.else.kind === 'block') visitBlock(expr.else);
-    }
-    if (expr.kind === 'match') for (const arm of expr.arms) visitExpr(arm.body);
-    if (expr.kind === 'blockExpr') visitBlock(expr.block);
-    for (const child of children(expr)) visitExpr(child);
-  };
-  const visitStmt = (stmt: Stmt): void => {
-    if (stmt.kind === 'let' || stmt.kind === 'var') visitExpr(stmt.init);
-    if (stmt.kind === 'return' && stmt.value) visitExpr(stmt.value);
-    if (stmt.kind === 'while') {
-      visitExpr(stmt.cond);
-      visitBlock(stmt.body);
-    }
-    if (stmt.kind === 'for') {
-      visitExpr(stmt.iter);
-      if (stmt.rangeEnd) visitExpr(stmt.rangeEnd);
-      visitBlock(stmt.body);
-    }
-    if (stmt.kind === 'ifStmt') {
-      visitExpr(stmt.cond);
-      visitBlock(stmt.then);
-      if (stmt.else?.kind === 'block') visitBlock(stmt.else);
-      else if (stmt.else) visitStmt(stmt.else);
-    }
-    if (stmt.kind === 'assign') {
-      visitExpr(stmt.target);
-      visitExpr(stmt.value);
-    }
-    if (stmt.kind === 'exprStmt') visitExpr(stmt.expr);
-  };
-  const visitBlock = (block: Block): void => {
-    for (const stmt of block.stmts) visitStmt(stmt);
-    if (block.tail) visitExpr(block.tail);
-  };
-  visitBlock(decl.body);
+  walkBlock(decl.body, {
+    expr(expr) {
+      if (expr.kind === 'string') pool.intern(expr.value);
+    },
+  });
 }
 
 interface Built {
