@@ -1,15 +1,16 @@
-import type {
-  Block,
-  EnumDecl,
-  Expr,
-  FnDecl,
-  IfExpr,
-  IfStmt,
-  MatchArm,
-  Program,
-  Stmt,
-  StructDecl,
-  TypeNode,
+import {
+  walkBlock,
+  type Block,
+  type EnumDecl,
+  type Expr,
+  type FnDecl,
+  type IfExpr,
+  type IfStmt,
+  type MatchArm,
+  type Program,
+  type Stmt,
+  type StructDecl,
+  type TypeNode,
 } from './ast.js';
 import type { Diagnostics } from './diagnostic.js';
 import type { ResolveResult, Symbol } from './resolve.js';
@@ -205,7 +206,11 @@ class Checker {
   private stmtReturns(stmt: Stmt): boolean {
     switch (stmt.kind) {
       case 'return':
+      case 'break':
+      case 'continue':
         return true;
+      case 'while':
+        return isTrueLiteral(stmt.cond) && !containsBreak(stmt.body);
       case 'exprStmt':
         return this.exprTypes.get(stmt.expr.id)?.kind === 'never';
       case 'ifStmt':
@@ -446,13 +451,22 @@ class Checker {
       return STRING;
     }
     const flow = expected && isNumeric(expected) && expr.op !== '==' && expr.op !== '!=' && !isCmp(expr.op) ? expected : undefined;
-    let left = this.checkExpr(expr.left, flow);
-    if (expr.op === '+' && left.kind === 'string') {
-      const right = this.checkExpr(expr.right, STRING);
-      return right.kind === 'error' ? ERROR : STRING;
+    const leftLiteral = foldedInt(expr.left);
+    let left: Type;
+    let right: Type;
+    if (leftLiteral && !leftLiteral.suffix && !foldedInt(expr.right)) {
+      // An unsuffixed literal on the left takes its type from the right operand, so `2 * x` works for any numeric x.
+      right = this.checkExpr(expr.right, flow);
+      left = this.checkExpr(expr.left, isNumeric(right) ? right : flow);
+    } else {
+      left = this.checkExpr(expr.left, flow);
+      if (expr.op === '+' && left.kind === 'string') {
+        const rest = this.checkExpr(expr.right, STRING);
+        return rest.kind === 'error' ? ERROR : STRING;
+      }
+      const rightExpect = isNumeric(left) || left.kind === 'bool' || left.kind === 'string' ? left : flow;
+      right = this.checkExpr(expr.right, rightExpect);
     }
-    const rightExpect = isNumeric(left) || left.kind === 'bool' || left.kind === 'string' ? left : flow;
-    let right = this.checkExpr(expr.right, rightExpect);
     left = this.retargetLiteral(expr.left, left, right);
     right = this.retargetLiteral(expr.right, right, left);
     if (left.kind === 'error' || right.kind === 'error') return ERROR;
@@ -936,6 +950,23 @@ function unify(left: Type, right: Type): Type | null {
   if (right.kind === 'never') return left;
   if (sameType(left, right)) return left;
   return null;
+}
+
+// Conservative: a `break` that belongs to an inner loop also counts, which can only cause a
+// spurious missing-return error, never an unsound "diverges" verdict.
+function containsBreak(body: Block): boolean {
+  let found = false;
+  walkBlock(body, {
+    stmt(stmt) {
+      if (stmt.kind === 'break') found = true;
+    },
+  });
+  return found;
+}
+
+function isTrueLiteral(expr: Expr): boolean {
+  const inner = unwrap(expr);
+  return inner.kind === 'bool' && inner.value;
 }
 
 function unwrap(expr: Expr): Expr {
