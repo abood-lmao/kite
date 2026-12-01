@@ -448,12 +448,8 @@ class Emitter {
   }
 
   private emitUnary(expr: Extract<Expr, { kind: 'unary' }>): void {
-    if (expr.op === '-' && expr.expr.kind === 'int') {
-      this.emitConst(this.typeOf(expr), -expr.expr.value);
-      return;
-    }
-    if (expr.op === '-' && expr.expr.kind === 'paren') {
-      const folded = foldedNegative(expr);
+    if (expr.op === '-') {
+      const folded = foldedInt(expr);
       if (folded !== null) {
         this.emitConst(this.typeOf(expr), folded);
         return;
@@ -936,10 +932,15 @@ function unwrap(expr: Expr): Expr {
   return current;
 }
 
-function foldedNegative(expr: Extract<Expr, { kind: 'unary' }>): bigint | null {
-  let inner: Expr = expr.expr;
-  while (inner.kind === 'paren') inner = inner.expr;
-  if (inner.kind === 'int') return -inner.value;
+// Mirrors the type checker: a literal under any number of minus signs and parentheses is one
+// constant, and only the outermost node has a recorded type.
+function foldedInt(expr: Expr): bigint | null {
+  if (expr.kind === 'paren') return foldedInt(expr.expr);
+  if (expr.kind === 'int') return expr.value;
+  if (expr.kind === 'unary' && expr.op === '-') {
+    const inner = foldedInt(expr.expr);
+    return inner === null ? null : -inner;
+  }
   return null;
 }
 

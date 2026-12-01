@@ -1,0 +1,21 @@
+fn wide() -> i64 {
+  -(-30483i64)
+}
+
+fn main() {
+  let a: i64 = -(-(7i64));
+  let b = -(-(-5));
+  let c: f64 = -(-(2));
+  print_i64(a);
+  println("");
+  print_i32(b);
+  println("");
+  print_f64(c);
+  println("");
+  print_i64(wide());
+  println("");
+  print_i32(-2147483648);
+  println("");
+  print_i64(-(-(-9223372036854775807i64)));
+  println("");
+}
