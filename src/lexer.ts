@@ -254,17 +254,16 @@ class Lexer {
   private string(start: { index: number; line: number; col: number }): void {
     this.bump();
     let value = '';
+    let valid = true;
     while (!this.eof() && this.peek() !== '"') {
+      const escStart = this.mark();
       const ch = this.bump();
       if (ch === '\\') {
         if (this.eof()) break;
         const esc = this.bump();
-        const mapped = this.escape(esc, start);
-        if (mapped === null) {
-          this.emit('invalid', start, { stringValue: value });
-          return;
-        }
-        value += mapped;
+        const mapped = this.escape(esc, escStart);
+        if (mapped === null) valid = false;
+        else value += mapped;
         continue;
       }
       value += ch === '\r' ? '' : ch;
@@ -275,7 +274,7 @@ class Lexer {
       return;
     }
     this.bump();
-    this.emit('string', start, { stringValue: value });
+    this.emit(valid ? 'string' : 'invalid', start, { stringValue: value });
   }
 
   private escape(esc: string, start: { index: number; line: number; col: number }): string | null {
