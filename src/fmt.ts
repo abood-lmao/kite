@@ -202,7 +202,9 @@ class Printer {
       case 'paren':
         return this.expr(expr.expr, indent, parent, flags);
       case 'unary': {
-        const text = `${expr.op}${this.expr(expr.expr, indent, UNARY, flags & NO_STRUCT)}`;
+        const operand = this.expr(expr.expr, indent, UNARY, flags & NO_STRUCT);
+        // `--x` parses, but it reads like a decrement operator kite does not have.
+        const text = expr.op === '-' && operand.startsWith('-') ? `-(${operand})` : `${expr.op}${operand}`;
         return UNARY < parent ? `(${text})` : text;
       }
       case 'binary': {
