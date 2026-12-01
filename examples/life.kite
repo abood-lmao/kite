@@ -1,0 +1,76 @@
+// Conway's Game of Life on a small wrapping grid, starting from a glider.
+
+struct Grid {
+  width: i32,
+  height: i32,
+  cells: bool[],
+}
+
+fn new_grid(width: i32, height: i32) -> Grid {
+  let cells: bool[] = [];
+  for _ in 0..width * height {
+    push(cells, false);
+  }
+  Grid { width: width, height: height, cells: cells }
+}
+
+fn get(g: Grid, x: i32, y: i32) -> bool {
+  let wx = (x + g.width) % g.width;
+  let wy = (y + g.height) % g.height;
+  g.cells[wy * g.width + wx]
+}
+
+fn set(g: Grid, x: i32, y: i32, alive: bool) {
+  g.cells[y * g.width + x] = alive;
+}
+
+fn neighbours(g: Grid, x: i32, y: i32) -> i32 {
+  var count = 0;
+  for dy in -1..2 {
+    for dx in -1..2 {
+      if (dx != 0 || dy != 0) && get(g, x + dx, y + dy) {
+        count = count + 1;
+      }
+    }
+  }
+  count
+}
+
+fn step(g: Grid) -> Grid {
+  let next = new_grid(g.width, g.height);
+  for y in 0..g.height {
+    for x in 0..g.width {
+      let n = neighbours(g, x, y);
+      set(next, x, y, n == 3 || get(g, x, y) && n == 2);
+    }
+  }
+  next
+}
+
+fn show(g: Grid) {
+  for y in 0..g.height {
+    var line = "";
+    for x in 0..g.width {
+      line = line + if get(g, x, y) {
+        "#"
+      } else {
+        "."
+      };
+    }
+    println(line);
+  }
+}
+
+fn main() {
+  var g = new_grid(8, 6);
+  set(g, 1, 0, true);
+  set(g, 2, 1, true);
+  set(g, 0, 2, true);
+  set(g, 1, 2, true);
+  set(g, 2, 2, true);
+  for generation in 0..4 {
+    println("generation " + to_string(generation));
+    show(g);
+    g = step(g);
+  }
+}

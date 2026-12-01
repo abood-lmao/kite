@@ -1,0 +1,96 @@
+// An arithmetic expression evaluator built from enums and structs.
+// Errors are values: `eval` returns a `Result` instead of trapping on division by zero.
+
+enum Op {
+  Add,
+  Sub,
+  Mul,
+  Div,
+}
+
+enum Expr {
+  Num(i32),
+  Neg(Expr),
+  Bin(Op, Expr, Expr),
+}
+
+enum Result {
+  Ok(i32),
+  Err(string),
+}
+
+struct Case {
+  name: string,
+  expr: Expr,
+}
+
+fn symbol(op: Op) -> string {
+  match op {
+    Add => "+",
+    Sub => "-",
+    Mul => "*",
+    Div => "/",
+  }
+}
+
+fn apply(op: Op, a: i32, b: i32) -> Result {
+  match op {
+    Add => Result.Ok(a + b),
+    Sub => Result.Ok(a - b),
+    Mul => Result.Ok(a * b),
+    Div => if b == 0 {
+      Result.Err("division by zero")
+    } else {
+      Result.Ok(a / b)
+    },
+  }
+}
+
+fn eval(e: Expr) -> Result {
+  match e {
+    Num(n) => Result.Ok(n),
+    Neg(inner) => match eval(inner) {
+      Ok(v) => Result.Ok(-v),
+      Err(msg) => Result.Err(msg),
+    },
+    Bin(op, left, right) => match eval(left) {
+      Err(msg) => Result.Err(msg),
+      Ok(a) => match eval(right) {
+        Err(msg) => Result.Err(msg),
+        Ok(b) => apply(op, a, b),
+      },
+    },
+  }
+}
+
+fn show(e: Expr) -> string {
+  match e {
+    Num(n) => to_string(n),
+    Neg(inner) => "-" + show(inner),
+    Bin(op, left, right) => "(" + show(left) + " " + symbol(op) + " " + show(right) + ")",
+  }
+}
+
+fn num(n: i32) -> Expr {
+  Expr.Num(n)
+}
+
+fn bin(op: Op, left: Expr, right: Expr) -> Expr {
+  Expr.Bin(op, left, right)
+}
+
+fn main() {
+  let cases = [
+    Case { name: "sum", expr: bin(Op.Add, num(2), num(3)) },
+    Case { name: "nested", expr: bin(Op.Mul, bin(Op.Sub, num(10), num(4)), Expr.Neg(num(7))) },
+    Case { name: "precedence", expr: bin(Op.Add, num(1), bin(Op.Mul, num(2), num(3))) },
+    Case { name: "zero", expr: bin(Op.Div, num(1), bin(Op.Sub, num(3), num(3))) },
+  ];
+  for c in cases {
+    print(c.name + ": " + show(c.expr) + " = ");
+    match eval(c.expr) {
+      Ok(v) => println(to_string(v)),
+      Err(msg) => println("error: " + msg),
+    }
+  }
+}

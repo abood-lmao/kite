@@ -1,0 +1,76 @@
+// String helpers. Strings are immutable UTF-8 byte sequences, so `len`, `char_at`, and
+// `substr` all work in bytes.
+
+fn reverse(s: string) -> string {
+  var out = "";
+  var i = len(s) - 1;
+  while i >= 0 {
+    out = out + from_char(char_at(s, i));
+    i = i - 1;
+  }
+  out
+}
+
+fn is_palindrome(s: string) -> bool {
+  var i = 0;
+  var j = len(s) - 1;
+  while i < j {
+    if char_at(s, i) != char_at(s, j) {
+      return false;
+    }
+    i = i + 1;
+    j = j - 1;
+  }
+  true
+}
+
+fn rot(s: string, shift: i32) -> string {
+  var out = "";
+  for i in 0..len(s) {
+    let c = char_at(s, i);
+    let shifted = if c >= 97 && c <= 122 {
+      97 + (c - 97 + shift) % 26
+    } else if c >= 65 && c <= 90 {
+      65 + (c - 65 + shift) % 26
+    } else {
+      c
+    };
+    out = out + from_char(shifted);
+  }
+  out
+}
+
+fn split_words(s: string) -> string[] {
+  let words: string[] = [];
+  var start = 0;
+  for i in 0..len(s) + 1 {
+    if i == len(s) || char_at(s, i) == 32 {
+      if i > start {
+        push(words, substr(s, start, i));
+      }
+      start = i + 1;
+    }
+  }
+  words
+}
+
+fn main() {
+  println(reverse("hello, kite"));
+  for word in ["racecar", "kite", "level"] {
+    if is_palindrome(word) {
+      println(word + " is a palindrome");
+    } else {
+      println(word + " is not a palindrome");
+    }
+  }
+  let secret = rot("Attack at Dawn", 13);
+  println(secret);
+  println(rot(secret, 13));
+  let words = split_words("the quick  brown fox");
+  println(to_string(len(words)) + " words");
+  for w in words {
+    println("<" + w + ">");
+  }
+  let rocket = from_char(0x1F680);
+  println(rocket + " is " + to_string(len(rocket)) + " bytes long");
+}

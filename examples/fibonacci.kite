@@ -1,0 +1,32 @@
+// Fibonacci numbers computed two ways: naive recursion on i32 and a loop on i64.
+
+fn fib_recursive(n: i32) -> i32 {
+  if n < 2 {
+    n
+  } else {
+    fib_recursive(n - 1) + fib_recursive(n - 2)
+  }
+}
+
+fn fib_iterative(n: i32) -> i64 {
+  var a = 0i64;
+  var b = 1i64;
+  for _ in 0..n {
+    let next = a + b;
+    a = b;
+    b = next;
+  }
+  a
+}
+
+fn main() {
+  for n in 0..15 {
+    print("fib(" + to_string(n) + ") = ");
+    print_i32(fib_recursive(n));
+    println("");
+  }
+  // fib(90) does not fit in an i32, which is why the loop version uses i64.
+  print("fib(90) = ");
+  print_i64(fib_iterative(90));
+  println("");
+}

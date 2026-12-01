@@ -1,0 +1,19 @@
+// FizzBuzz from 1 to 30.
+
+fn fizzbuzz(n: i32) -> string {
+  if n % 15 == 0 {
+    "FizzBuzz"
+  } else if n % 3 == 0 {
+    "Fizz"
+  } else if n % 5 == 0 {
+    "Buzz"
+  } else {
+    to_string(n)
+  }
+}
+
+fn main() {
+  for i in 1..31 {
+    println(fizzbuzz(i));
+  }
+}

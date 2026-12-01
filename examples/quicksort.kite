@@ -1,0 +1,65 @@
+// Quicksort on a growable array. The input comes from a linear congruential generator,
+// so the output is the same on every run.
+
+fn swap(xs: i32[], i: i32, j: i32) {
+  let t = xs[i];
+  xs[i] = xs[j];
+  xs[j] = t;
+}
+
+// Lomuto partition: everything smaller than the pivot ends up to its left.
+fn partition(xs: i32[], lo: i32, hi: i32) -> i32 {
+  let pivot = xs[hi];
+  var i = lo;
+  for j in lo..hi {
+    if xs[j] < pivot {
+      swap(xs, i, j);
+      i = i + 1;
+    }
+  }
+  swap(xs, i, hi);
+  i
+}
+
+fn quicksort(xs: i32[], lo: i32, hi: i32) {
+  if lo < hi {
+    let p = partition(xs, lo, hi);
+    quicksort(xs, lo, p - 1);
+    quicksort(xs, p + 1, hi);
+  }
+}
+
+fn print_array(xs: i32[]) {
+  print("[");
+  for i in 0..len(xs) {
+    if i > 0 {
+      print(", ");
+    }
+    print_i32(xs[i]);
+  }
+  println("]");
+}
+
+fn is_sorted(xs: i32[]) -> bool {
+  for i in 1..len(xs) {
+    if xs[i - 1] > xs[i] {
+      return false;
+    }
+  }
+  true
+}
+
+fn main() {
+  var seed = 42;
+  let xs: i32[] = [];
+  for _ in 0..20 {
+    seed = seed * 1103515245 + 12345 & 0x7fffffff;
+    push(xs, seed % 100);
+  }
+  print_array(xs);
+  quicksort(xs, 0, len(xs) - 1);
+  print_array(xs);
+  print("sorted: ");
+  print_bool(is_sorted(xs));
+  println("");
+}
