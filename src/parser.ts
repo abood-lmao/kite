@@ -57,8 +57,36 @@ function scanEnumNames(tokens: Token[]): Set<string> {
 
 type Piece = { kind: 'stmt'; stmt: Stmt } | { kind: 'tail'; expr: Expr } | { kind: 'skip' };
 
+const STATEMENT_START: ReadonlySet<TokenKind> = new Set([
+  'let',
+  'var',
+  'return',
+  'break',
+  'continue',
+  'while',
+  'for',
+  'if',
+  'match',
+  'fn',
+  'struct',
+  'enum',
+]);
+
+function pointAfter(span: Span): Span {
+  return {
+    file: span.file,
+    start: span.end,
+    end: span.end,
+    startLine: span.endLine,
+    startCol: span.endCol,
+    endLine: span.endLine,
+    endCol: span.endCol,
+  };
+}
+
 class Parser {
   private pos = 0;
+  private panicking = false;
 
   constructor(
     private readonly tokens: Token[],
@@ -83,6 +111,7 @@ class Parser {
         this.advance();
       }
       if (this.pos === before) this.advance();
+      this.syncItem();
     }
     const span =
       items.length > 0
@@ -119,6 +148,7 @@ class Parser {
     }
     this.expect(')');
     const ret = this.eat('->') ? this.parseType() : null;
+    if (this.check('{')) this.panicking = false;
     const body = this.parseBlock();
     return {
       kind: 'fn',
@@ -243,6 +273,7 @@ class Parser {
       }
       if (piece.kind === 'stmt') stmts.push(piece.stmt);
       if (this.pos === before) this.advance();
+      this.syncStatement();
     }
     const end = this.expect('}');
     return {
@@ -501,6 +532,10 @@ class Parser {
         return this.parsePostfix(this.parseVariantRest(token));
       }
       return this.parsePostfix({ kind: 'ident', id: freshId(), span: token.span, name: token.text });
+    }
+    if (token.kind === 'invalid') {
+      this.advance();
+      return this.errorExpr(token.span);
     }
     this.error(token.span, 'expected-expression', `expected an expression, found '${this.describe(token)}'`);
     if (!this.check('eof')) this.advance();
@@ -885,14 +920,66 @@ class Parser {
   private expect(kind: TokenKind): Token {
     const token = this.peek();
     if (token.kind !== kind) {
-      this.error(token.span, 'expected-token', `expected '${kind}', found '${this.describe(token)}'`);
+      const previous = this.tokens[this.pos - 1];
+      // A missing `;` is reported where it belongs, not at the start of the next line.
+      const span =
+        kind === ';' && previous !== undefined && token.span.startLine > previous.span.endLine
+          ? pointAfter(previous.span)
+          : token.span;
+      this.error(span, 'expected-token', `expected '${kind}', found '${this.describe(token)}'`);
       return token;
     }
     return this.advance();
   }
 
+  // Panic mode: after the first error, later errors are dropped until the parser has skipped
+  // to a statement or item boundary. Without this one typo produces a page of follow-on errors.
+  // Errors on an invalid token are dropped as well, because the lexer already reported it.
   private error(span: Span, code: string, message: string, hint?: string): void {
+    if (this.panicking) return;
+    this.panicking = true;
+    if (this.peek().kind === 'invalid') return;
+    if (this.check('eof') && this.tokens[this.pos - 1]?.kind === 'invalid') return;
     this.diagnostics.error(span, code, message, hint);
+  }
+
+  // At the end of the file there is nothing left to recover, so panic mode stays on and the
+  // unclosed blocks around the first error are not reported again.
+  private syncStatement(): void {
+    if (!this.panicking || this.check('eof')) return;
+    this.panicking = false;
+    const previous = this.tokens[this.pos - 1];
+    if (previous?.kind === ';' || previous?.kind === '}' || this.check('}')) return;
+    let depth = 0;
+    while (!this.check('eof')) {
+      const token = this.peek();
+      if (depth === 0) {
+        if (token.kind === ';') {
+          this.advance();
+          return;
+        }
+        if (token.kind === '}') return;
+        const last = this.tokens[this.pos - 1];
+        if (STATEMENT_START.has(token.kind) && last !== undefined && token.span.startLine > last.span.endLine) return;
+      }
+      if (token.kind === '{' || token.kind === '(' || token.kind === '[') depth += 1;
+      else if (token.kind === '}' || token.kind === ')' || token.kind === ']') depth = Math.max(0, depth - 1);
+      this.advance();
+    }
+    this.panicking = true;
+  }
+
+  private syncItem(): void {
+    if (!this.panicking || this.check('eof')) return;
+    this.panicking = false;
+    let depth = 0;
+    while (!this.check('eof')) {
+      const kind = this.peek().kind;
+      if (depth === 0 && (kind === 'fn' || kind === 'struct' || kind === 'enum')) return;
+      if (kind === '{') depth += 1;
+      else if (kind === '}') depth = Math.max(0, depth - 1);
+      this.advance();
+    }
   }
 
   private describe(token: Token): string {
