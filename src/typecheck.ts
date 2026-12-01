@@ -742,7 +742,7 @@ class Checker {
   private inferIf(expr: IfExpr, expected?: Type): Type {
     this.checkExpr(expr.cond, BOOL);
     const thenType = this.checkBlock(expr.then, expected);
-    const elseType = expr.else.kind === 'block' ? this.checkBlock(expr.else, expected) : this.inferIf(expr.else, expected);
+    const elseType = expr.else.kind === 'block' ? this.checkBlock(expr.else, expected) : this.checkExpr(expr.else, expected);
     const unified = unify(thenType, elseType);
     if (!unified) {
       this.diagnostics.error(
