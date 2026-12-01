@@ -1,17 +1,38 @@
+// The prelude is compiled into every program. It is ordinary kite code that sits on top of
+// the built-in functions, which are implemented by the compiler and the host.
+
 fn abs(x: i32) -> i32 {
-  if x < 0 { -x } else { x }
+  if x < 0 {
+    -x
+  } else {
+    x
+  }
 }
 
 fn min(a: i32, b: i32) -> i32 {
-  if a < b { a } else { b }
+  if a < b {
+    a
+  } else {
+    b
+  }
 }
 
 fn max(a: i32, b: i32) -> i32 {
-  if a > b { a } else { b }
+  if a > b {
+    a
+  } else {
+    b
+  }
 }
 
 fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
-  if x < lo { lo } else { if x > hi { hi } else { x } }
+  if x < lo {
+    lo
+  } else if x > hi {
+    hi
+  } else {
+    x
+  }
 }
 
 fn gcd(a: i32, b: i32) -> i32 {
@@ -25,10 +46,26 @@ fn gcd(a: i32, b: i32) -> i32 {
   x
 }
 
+// Integer power by repeated squaring. Overflow wraps like every other i32 operation.
+fn pow(base: i32, exp: i32) -> i32 {
+  var result = 1;
+  var b = base;
+  var e = exp;
+  while e > 0 {
+    if e % 2 == 1 {
+      result = result * b;
+    }
+    b = b * b;
+    e = e / 2;
+  }
+  result
+}
+
 fn to_string(n: i32) -> string {
   if n == 0 {
     return "0";
   }
+  // -2147483648 has no positive counterpart in i32, so negating it would overflow.
   if n == -2147483648 {
     return "-2147483648";
   }
@@ -44,7 +81,19 @@ fn to_string(n: i32) -> string {
     s = from_char(48 + d) + s;
     x = x / 10;
   }
-  if neg { "-" + s } else { s }
+  if neg {
+    "-" + s
+  } else {
+    s
+  }
+}
+
+fn repeat(s: string, count: i32) -> string {
+  var out = "";
+  for _ in 0..count {
+    out = out + s;
+  }
+  out
 }
 
 fn println(s: string) {

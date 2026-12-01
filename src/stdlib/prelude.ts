@@ -1,56 +1,5 @@
+// This file is written by scripts/gen-prelude.mjs from std/prelude.kite. Do not edit it by hand.
+
 export const PRELUDE_FILE = 'std/prelude.kite';
 
-export const PRELUDE_SOURCE = `fn abs(x: i32) -> i32 {
-  if x < 0 { -x } else { x }
-}
-
-fn min(a: i32, b: i32) -> i32 {
-  if a < b { a } else { b }
-}
-
-fn max(a: i32, b: i32) -> i32 {
-  if a > b { a } else { b }
-}
-
-fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
-  if x < lo { lo } else { if x > hi { hi } else { x } }
-}
-
-fn gcd(a: i32, b: i32) -> i32 {
-  var x = abs(a);
-  var y = abs(b);
-  while y != 0 {
-    let t = x % y;
-    x = y;
-    y = t;
-  }
-  x
-}
-
-fn to_string(n: i32) -> string {
-  if n == 0 {
-    return "0";
-  }
-  if n == -2147483648 {
-    return "-2147483648";
-  }
-  var neg = false;
-  var x = n;
-  if x < 0 {
-    neg = true;
-    x = -x;
-  }
-  var s = "";
-  while x > 0 {
-    let d = x % 10;
-    s = from_char(48 + d) + s;
-    x = x / 10;
-  }
-  if neg { "-" + s } else { s }
-}
-
-fn println(s: string) {
-  print(s);
-  print("\\n");
-}
-`;
+export const PRELUDE_SOURCE = "// The prelude is compiled into every program. It is ordinary kite code that sits on top of\n// the built-in functions, which are implemented by the compiler and the host.\n\nfn abs(x: i32) -> i32 {\n  if x < 0 {\n    -x\n  } else {\n    x\n  }\n}\n\nfn min(a: i32, b: i32) -> i32 {\n  if a < b {\n    a\n  } else {\n    b\n  }\n}\n\nfn max(a: i32, b: i32) -> i32 {\n  if a > b {\n    a\n  } else {\n    b\n  }\n}\n\nfn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n  if x < lo {\n    lo\n  } else if x > hi {\n    hi\n  } else {\n    x\n  }\n}\n\nfn gcd(a: i32, b: i32) -> i32 {\n  var x = abs(a);\n  var y = abs(b);\n  while y != 0 {\n    let t = x % y;\n    x = y;\n    y = t;\n  }\n  x\n}\n\n// Integer power by repeated squaring. Overflow wraps like every other i32 operation.\nfn pow(base: i32, exp: i32) -> i32 {\n  var result = 1;\n  var b = base;\n  var e = exp;\n  while e > 0 {\n    if e % 2 == 1 {\n      result = result * b;\n    }\n    b = b * b;\n    e = e / 2;\n  }\n  result\n}\n\nfn to_string(n: i32) -> string {\n  if n == 0 {\n    return \"0\";\n  }\n  // -2147483648 has no positive counterpart in i32, so negating it would overflow.\n  if n == -2147483648 {\n    return \"-2147483648\";\n  }\n  var neg = false;\n  var x = n;\n  if x < 0 {\n    neg = true;\n    x = -x;\n  }\n  var s = \"\";\n  while x > 0 {\n    let d = x % 10;\n    s = from_char(48 + d) + s;\n    x = x / 10;\n  }\n  if neg {\n    \"-\" + s\n  } else {\n    s\n  }\n}\n\nfn repeat(s: string, count: i32) -> string {\n  var out = \"\";\n  for _ in 0..count {\n    out = out + s;\n  }\n  out\n}\n\nfn println(s: string) {\n  print(s);\n  print(\"\\n\");\n}\n";
