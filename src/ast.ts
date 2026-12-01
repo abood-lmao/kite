@@ -184,11 +184,13 @@ export interface IntExpr extends Node {
   kind: 'int';
   value: bigint;
   suffix: IntSuffix | null;
+  raw: string;
 }
 
 export interface FloatExpr extends Node {
   kind: 'float';
   value: number;
+  raw: string;
 }
 
 export interface StringExpr extends Node {
@@ -341,4 +343,107 @@ export interface ErrorExpr extends Node {
 
 export function ident(span: Span, name: string): Ident {
   return { kind: 'ident', id: freshId(), span, name };
+}
+
+export interface Visitor {
+  expr?(expr: Expr): void;
+  stmt?(stmt: Stmt): void;
+}
+
+export function walkBlock(block: Block, visitor: Visitor): void {
+  for (const stmt of block.stmts) walkStmt(stmt, visitor);
+  if (block.tail) walkExpr(block.tail, visitor);
+}
+
+export function walkStmt(stmt: Stmt, visitor: Visitor): void {
+  visitor.stmt?.(stmt);
+  switch (stmt.kind) {
+    case 'let':
+    case 'var':
+      walkExpr(stmt.init, visitor);
+      return;
+    case 'return':
+      if (stmt.value) walkExpr(stmt.value, visitor);
+      return;
+    case 'break':
+    case 'continue':
+      return;
+    case 'while':
+      walkExpr(stmt.cond, visitor);
+      walkBlock(stmt.body, visitor);
+      return;
+    case 'for':
+      walkExpr(stmt.iter, visitor);
+      if (stmt.rangeEnd) walkExpr(stmt.rangeEnd, visitor);
+      walkBlock(stmt.body, visitor);
+      return;
+    case 'ifStmt':
+      walkExpr(stmt.cond, visitor);
+      walkBlock(stmt.then, visitor);
+      if (stmt.else?.kind === 'block') walkBlock(stmt.else, visitor);
+      else if (stmt.else) walkStmt(stmt.else, visitor);
+      return;
+    case 'assign':
+      walkExpr(stmt.target, visitor);
+      walkExpr(stmt.value, visitor);
+      return;
+    case 'exprStmt':
+      walkExpr(stmt.expr, visitor);
+      return;
+  }
+}
+
+export function walkExpr(expr: Expr, visitor: Visitor): void {
+  visitor.expr?.(expr);
+  switch (expr.kind) {
+    case 'unary':
+    case 'paren':
+    case 'cast':
+      walkExpr(expr.expr, visitor);
+      return;
+    case 'binary':
+      walkExpr(expr.left, visitor);
+      walkExpr(expr.right, visitor);
+      return;
+    case 'call':
+      walkExpr(expr.callee, visitor);
+      for (const arg of expr.args) walkExpr(arg, visitor);
+      return;
+    case 'index':
+      walkExpr(expr.object, visitor);
+      walkExpr(expr.index, visitor);
+      return;
+    case 'field':
+      walkExpr(expr.object, visitor);
+      return;
+    case 'array':
+      for (const element of expr.elements) walkExpr(element, visitor);
+      return;
+    case 'struct':
+      for (const field of expr.fields) walkExpr(field.value, visitor);
+      return;
+    case 'variant':
+      for (const arg of expr.args) walkExpr(arg, visitor);
+      return;
+    case 'ifExpr':
+      walkExpr(expr.cond, visitor);
+      walkBlock(expr.then, visitor);
+      if (expr.else.kind === 'block') walkBlock(expr.else, visitor);
+      else walkExpr(expr.else, visitor);
+      return;
+    case 'match':
+      walkExpr(expr.scrutinee, visitor);
+      for (const arm of expr.arms) walkExpr(arm.body, visitor);
+      return;
+    case 'blockExpr':
+      walkBlock(expr.block, visitor);
+      return;
+    case 'int':
+    case 'float':
+    case 'string':
+    case 'bool':
+    case 'ident':
+    case 'error':
+      return;
+  }
 }

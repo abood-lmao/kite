@@ -283,6 +283,12 @@ class Parser {
       }
       return { kind: 'stmt', stmt };
     }
+    if (this.check('match') || this.check('{')) {
+      const expr = this.check('match') ? this.parseMatch() : this.parseBlockExpr();
+      if (this.check('}')) return { kind: 'tail', expr };
+      this.eat(';');
+      return { kind: 'stmt', stmt: this.exprStmt(expr) };
+    }
     const expr = this.parseExpr(0);
     if (this.eat('=')) {
       const value = this.parseExpr(0);
@@ -448,11 +454,12 @@ class Parser {
         span: token.span,
         value: token.intValue,
         suffix: token.intSuffix ?? null,
+        raw: token.text,
       };
     }
     if (token.kind === 'float' && token.floatValue !== undefined) {
       this.advance();
-      return { kind: 'float', id: freshId(), span: token.span, value: token.floatValue };
+      return { kind: 'float', id: freshId(), span: token.span, value: token.floatValue, raw: token.text };
     }
     if (token.kind === 'string') {
       this.advance();
@@ -470,17 +477,14 @@ class Parser {
       }
       const expr = this.parseExpr(0, true);
       const end = this.expect(')');
-      return {
+      return this.parsePostfix({
         kind: 'paren',
         id: freshId(),
         span: mergeSpans(token.span, end.span),
         expr,
-      };
+      });
     }
-    if (this.check('{')) {
-      const block = this.parseBlock();
-      return { kind: 'blockExpr', id: freshId(), span: block.span, block };
-    }
+    if (this.check('{')) return this.parseBlockExpr();
     if (this.check('if')) return this.parseIfExpr();
     if (this.check('match')) return this.parseMatch();
     if (this.check('[')) return this.parsePostfix(this.parseArray());
@@ -495,6 +499,11 @@ class Parser {
     this.error(token.span, 'expected-expression', `expected an expression, found '${this.describe(token)}'`);
     if (!this.check('eof')) this.advance();
     return this.errorExpr(token.span);
+  }
+
+  private parseBlockExpr(): Expr {
+    const block = this.parseBlock();
+    return { kind: 'blockExpr', id: freshId(), span: block.span, block };
   }
 
   private parseIfExpr(): IfExpr {
@@ -561,6 +570,7 @@ class Parser {
         continue;
       }
       if (this.check('}')) break;
+      if (body.kind === 'blockExpr') continue;
       this.error(body.span, 'expected-comma', 'expected `,` between match arms');
       if (this.pos === before) this.advance();
       else break;
