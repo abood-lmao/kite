@@ -64,8 +64,14 @@ class Checker {
   ) {}
 
   check(): TypecheckResult {
-    this.buildStructs();
-    this.buildEnums();
+    for (const item of this.resolved.structs) {
+      this.structs.set(item.decl.name.name, { name: item.decl.name.name, fields: [], size: 8 });
+    }
+    for (const item of this.resolved.enums) {
+      this.enums.set(item.decl.name.name, { name: item.decl.name.name, variants: [] });
+    }
+    for (const item of this.resolved.structs) this.fillStruct(item.decl);
+    for (const item of this.resolved.enums) this.fillEnum(item.decl);
     for (const fn of this.resolved.functions) this.declareFn(fn.symbol, fn.decl);
     for (const fn of this.resolved.functions) this.checkFn(fn.symbol, fn.decl);
     this.checkMain();
@@ -75,13 +81,6 @@ class Checker {
       structs: this.structs,
       enums: this.enums,
     };
-  }
-
-  private buildStructs(): void {
-    for (const item of this.resolved.structs) {
-      this.structs.set(item.decl.name.name, { name: item.decl.name.name, fields: [], size: 8 });
-    }
-    for (const item of this.resolved.structs) this.fillStruct(item.decl);
   }
 
   private fillStruct(decl: StructDecl): void {
@@ -100,13 +99,6 @@ class Checker {
     const laid = layoutFields(pending, 0);
     info.fields = laid.fields;
     info.size = objectSize(laid.end);
-  }
-
-  private buildEnums(): void {
-    for (const item of this.resolved.enums) {
-      this.enums.set(item.decl.name.name, { name: item.decl.name.name, variants: [] });
-    }
-    for (const item of this.resolved.enums) this.fillEnum(item.decl);
   }
 
   private fillEnum(decl: EnumDecl): void {
