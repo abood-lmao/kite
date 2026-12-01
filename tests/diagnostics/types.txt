@@ -1,0 +1,36 @@
+tests/diagnostics/types.kite:6:34: error[type-mismatch]: expected string, found i32
+    if n > 0 { "positive" } else { n }
+                                   ^
+
+tests/diagnostics/types.kite:11:17: error[type-mismatch]: expected f64, found i64
+    let b = 1.5 + 2i64;
+                  ^^^^
+
+tests/diagnostics/types.kite:12:11: error[arity-mismatch]: expected 2 arguments, found 1
+    let c = add(1);
+            ^^^^^^
+
+tests/diagnostics/types.kite:13:18: error[type-mismatch]: expected i32, found bool
+    let d = add(1, true);
+                   ^^^^
+
+tests/diagnostics/types.kite:14:17: error[type-mismatch]: expected bool, found string
+    let e: bool = "yes";
+                  ^^^^^
+
+tests/diagnostics/types.kite:15:12: error[type-mismatch]: expected bool, found i32
+    let f = !5;
+             ^
+
+tests/diagnostics/types.kite:16:11: error[type-mismatch]: cannot apply `-` to string
+    let g = "a" - "b";
+            ^^^^^^^^^
+
+tests/diagnostics/types.kite:17:11: error[integer-range]: integer literal does not fit in i32
+    let h = 3000000000;
+            ^^^^^^^^^^
+hint: add an `i64` suffix, or use it where an i64 is expected
+
+tests/diagnostics/types.kite:18:9: error[type-mismatch]: expected string, found i32
+    print(42);
+          ^^

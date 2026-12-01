@@ -1,0 +1,24 @@
+tests/diagnostics/structs.kite:7:11: error[missing-field]: missing field `y` in Point
+    let a = Point { x: 1 };
+            ^^^^^^^^^^^^^^
+
+tests/diagnostics/structs.kite:8:31: error[unknown-field]: struct Point has no field `z`
+    let b = Point { x: 1, y: 2, z: 3 };
+                                ^
+
+tests/diagnostics/structs.kite:9:25: error[duplicate-field]: field `x` is specified twice
+    let c = Point { x: 1, x: 2, y: 3 };
+                          ^
+
+tests/diagnostics/structs.kite:11:15: error[unknown-field]: struct Point has no field `z`
+    print_i32(d.z);
+                ^
+hint: known fields: x, y
+
+tests/diagnostics/structs.kite:13:13: error[type-mismatch]: type i32 has no fields
+    print_i32(n.x);
+              ^^^
+
+tests/diagnostics/structs.kite:14:11: error[unknown-type]: unknown struct `Missing`
+    let e = Missing { x: 1 };
+            ^^^^^^^

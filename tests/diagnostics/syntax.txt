@@ -1,0 +1,15 @@
+tests/diagnostics/syntax.kite:2:12: error[expected-token]: expected ';', found 'let'
+    let x = 1
+             ^
+
+tests/diagnostics/syntax.kite:3:16: error[expected-expression]: expected an expression, found ')'
+    let y = (2 + );
+                 ^
+
+tests/diagnostics/syntax.kite:7:19: error[expected-name]: expected a name, found '->'
+  fn broken(a: i32, -> i32 {
+                    ^^
+
+tests/diagnostics/syntax.kite:11:23: error[expected-token]: expected '}', found 'y'
+  struct Point { x: i32 y: i32 }
+                        ^

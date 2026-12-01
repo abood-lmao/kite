@@ -1,0 +1,29 @@
+tests/diagnostics/control.kite:1:4: error[missing-return]: function `sign` must return i32
+  fn sign(n: i32) -> i32 {
+     ^^^^
+hint: add a final expression or a return on every path
+
+tests/diagnostics/control.kite:8:3: error[type-mismatch]: this function does not return a value
+    return 5;
+    ^^^^^^^^
+
+tests/diagnostics/control.kite:12:3: error[break-outside-loop]: `break` is only allowed inside a loop
+    break;
+    ^^^^^
+
+tests/diagnostics/control.kite:14:3: error[immutable-assign]: cannot assign to `fixed`, it was declared with `let`
+    fixed = 2;
+    ^^^^^
+hint: use `var` when the binding needs to change
+
+tests/diagnostics/control.kite:15:9: error[type-mismatch]: expected bool, found i32
+    while 1 {
+          ^
+
+tests/diagnostics/control.kite:18:15: error[type-mismatch]: expected i32, found bool
+    for i in 0..true {
+                ^^^^
+
+tests/diagnostics/control.kite:21:3: error[invalid-assign]: the left side of an assignment must be a variable, field, or index
+    1 + 2 = 3;
+    ^^^^^

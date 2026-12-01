@@ -1,0 +1,21 @@
+tests/diagnostics/names.kite:10:4: error[duplicate-definition]: `helper` is already defined
+  fn helper(n: i32) -> i32 {
+     ^^^^^^
+
+tests/diagnostics/names.kite:15:15: error[undefined-name]: cannot find `helpr`
+    let total = helpr(1);
+                ^^^^^
+hint: did you mean `helper`?
+
+tests/diagnostics/names.kite:16:13: error[undefined-name]: cannot find `count`
+    print_i32(count);
+              ^^^^^
+
+tests/diagnostics/names.kite:17:10: error[unknown-type]: unknown type `Pointt`
+    let p: Pointt = Point { x: 1, y: 2 };
+           ^^^^^^
+hint: did you mean `Point`?
+
+tests/diagnostics/names.kite:18:11: error[type-as-value]: `Point` is a type, not a value
+    let q = Point;
+            ^^^^^

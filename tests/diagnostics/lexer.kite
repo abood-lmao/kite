@@ -1,0 +1,8 @@
+fn main() {
+  let a = 0x;
+  let b = 12q;
+  let c = "tab\q";
+  let d = "\u{110000}";
+  let e = 1 @ 2;
+  let f = "never closed;
+}

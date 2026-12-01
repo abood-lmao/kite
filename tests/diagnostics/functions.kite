@@ -1,0 +1,15 @@
+fn double(x: i32) -> i32 {
+  x * 2
+}
+
+fn apply(f: fn(i32) -> i32, x: i32) -> i32 {
+  f(x)
+}
+
+fn main() {
+  let a = apply(double, 1);
+  let b = apply(print_bool, 1);
+  let n = 5;
+  let c = n(3);
+  let f: fn(i64) -> i64 = double;
+}

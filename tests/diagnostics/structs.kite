@@ -1,0 +1,15 @@
+struct Point {
+  x: i32,
+  y: i32,
+}
+
+fn main() {
+  let a = Point { x: 1 };
+  let b = Point { x: 1, y: 2, z: 3 };
+  let c = Point { x: 1, x: 2, y: 3 };
+  let d = Point { x: 1, y: 2 };
+  print_i32(d.z);
+  let n = 5;
+  print_i32(n.x);
+  let e = Missing { x: 1 };
+}

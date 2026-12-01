@@ -1,0 +1,22 @@
+fn sign(n: i32) -> i32 {
+  if n > 0 {
+    return 1;
+  }
+}
+
+fn nothing() {
+  return 5;
+}
+
+fn main() {
+  break;
+  let fixed = 1;
+  fixed = 2;
+  while 1 {
+    continue;
+  }
+  for i in 0..true {
+    print_i32(i);
+  }
+  1 + 2 = 3;
+}

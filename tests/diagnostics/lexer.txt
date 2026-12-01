@@ -1,0 +1,23 @@
+tests/diagnostics/lexer.kite:2:11: error[bad-number]: hexadecimal literal needs digits
+    let a = 0x;
+            ^^
+
+tests/diagnostics/lexer.kite:3:11: error[bad-number]: invalid numeric suffix 'q'
+    let b = 12q;
+            ^^^
+
+tests/diagnostics/lexer.kite:4:15: error[bad-escape]: unknown string escape '\q'
+    let c = "tab\q";
+                ^^
+
+tests/diagnostics/lexer.kite:5:12: error[bad-escape]: invalid unicode scalar
+    let d = "\u{110000}";
+             ^^^^^^^^^^
+
+tests/diagnostics/lexer.kite:6:13: error[bad-token]: unexpected character '@'
+    let e = 1 @ 2;
+              ^
+
+tests/diagnostics/lexer.kite:7:11: error[unterminated-string]: unterminated string
+    let f = "never closed;
+            ^^^^^^^^^^^^^^

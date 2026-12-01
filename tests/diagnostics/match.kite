@@ -1,0 +1,36 @@
+enum Shape {
+  Circle(f64),
+  Rect(f64, f64),
+  Empty,
+}
+
+fn area(s: Shape) -> f64 {
+  match s {
+    Circle(r) => 3.14 * r * r,
+    Empty => 0.0,
+  }
+}
+
+fn name(s: Shape) -> string {
+  match s {
+    Circle(_) => "circle",
+    Circle(_) => "again",
+    _ => "other",
+    Empty => "empty",
+  }
+}
+
+fn bad(s: Shape) -> i32 {
+  match s {
+    Triangle => 1,
+    Rect(w) => 2,
+    _ => 3,
+  }
+}
+
+fn main() {
+  let n = match 5 {
+    _ => 1,
+  };
+  let s = Shape.Square;
+}

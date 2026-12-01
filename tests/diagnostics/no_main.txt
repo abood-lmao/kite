@@ -1,0 +1,4 @@
+tests/diagnostics/no_main.kite:1:1: error[missing-main]: this program has no `main` function
+  fn helper() -> i32 {
+  ^^^^^^^^^^^^^^^^^^^^
+hint: add `fn main() { ... }` as the entry point

@@ -1,0 +1,12 @@
+tests/diagnostics/functions.kite:11:17: error[builtin-value]: `print_bool` is a built-in function and cannot be used as a value
+    let b = apply(print_bool, 1);
+                  ^^^^^^^^^^
+hint: call it directly
+
+tests/diagnostics/functions.kite:13:11: error[not-a-function]: cannot call a value of type i32
+    let c = n(3);
+            ^
+
+tests/diagnostics/functions.kite:14:27: error[type-mismatch]: expected fn(i64) -> i64, found fn(i32) -> i32
+    let f: fn(i64) -> i64 = double;
+                            ^^^^^^

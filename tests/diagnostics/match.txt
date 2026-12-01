@@ -1,0 +1,30 @@
+tests/diagnostics/match.kite:8:3: error[not-exhaustive]: match is not exhaustive, missing `Rect`
+    match s {
+    ^^^^^^^^^
+hint: add the missing variants or a `_` wildcard
+
+tests/diagnostics/match.kite:17:5: error[duplicate-pattern]: variant `Circle` is matched more than once
+      Circle(_) => "again",
+      ^^^^^^^^^
+
+tests/diagnostics/match.kite:19:5: error[unreachable-pattern]: this arm can never match, an earlier `_` covers it
+      Empty => "empty",
+      ^^^^^
+
+tests/diagnostics/match.kite:25:5: error[unknown-variant]: Shape has no variant `Triangle`
+      Triangle => 1,
+      ^^^^^^^^
+hint: known variants: Circle, Rect, Empty
+
+tests/diagnostics/match.kite:26:5: error[arity-mismatch]: variant Rect has 2 values, found 1
+      Rect(w) => 2,
+      ^^^^^^^
+
+tests/diagnostics/match.kite:32:17: error[type-mismatch]: match expects an enum, found i32
+    let n = match 5 {
+                  ^
+
+tests/diagnostics/match.kite:35:17: error[unknown-variant]: enum Shape has no variant `Square`
+    let s = Shape.Square;
+                  ^^^^^^
+hint: known variants: Circle, Rect, Empty

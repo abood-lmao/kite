@@ -1,0 +1,19 @@
+fn add(a: i32, b: i32) -> i32 {
+  a + b
+}
+
+fn label(n: i32) -> string {
+  if n > 0 { "positive" } else { n }
+}
+
+fn main() {
+  let a: i64 = 1 + 2;
+  let b = 1.5 + 2i64;
+  let c = add(1);
+  let d = add(1, true);
+  let e: bool = "yes";
+  let f = !5;
+  let g = "a" - "b";
+  let h = 3000000000;
+  print(42);
+}

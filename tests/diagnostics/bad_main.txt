@@ -1,0 +1,3 @@
+tests/diagnostics/bad_main.kite:1:4: error[bad-main]: `main` must be `fn main()` or `fn main() -> i32`
+  fn main(args: i32) -> string {
+     ^^^^
