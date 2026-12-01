@@ -1,0 +1,70 @@
+fn double(x: i32) -> i32 {
+  x * 2
+}
+
+fn square(x: i32) -> i32 {
+  x * x
+}
+
+fn apply_twice(f: fn(i32) -> i32, x: i32) -> i32 {
+  f(f(x))
+}
+
+fn map(xs: i32[], f: fn(i32) -> i32) -> i32[] {
+  let out: i32[] = [];
+  for x in xs {
+    push(out, f(x));
+  }
+  out
+}
+
+fn pick(name: string) -> fn(i32) -> i32 {
+  if name == "double" {
+    double
+  } else {
+    square
+  }
+}
+
+fn greet(name: string) {
+  println("hello " + name);
+}
+
+struct Handler {
+  name: string,
+  run: fn(string),
+}
+
+fn is_even(n: i32) -> bool {
+  if n == 0 {
+    true
+  } else {
+    is_odd(n - 1)
+  }
+}
+
+fn is_odd(n: i32) -> bool {
+  if n == 0 {
+    false
+  } else {
+    is_even(n - 1)
+  }
+}
+
+fn main() {
+  println(to_string(apply_twice(double, 3)));
+  println(to_string(apply_twice(square, 3)));
+  let mapped = map([1, 2, 3], pick("square"));
+  println(to_string(mapped[0] + mapped[1] + mapped[2]));
+  let ops = [double, square, abs];
+  for op in ops {
+    print_i32(op(-4));
+    print(" ");
+  }
+  println("");
+  let h = Handler { name: "greeter", run: greet };
+  h.run(h.name);
+  print_bool(is_even(10));
+  print_bool(is_odd(7));
+  println("");
+}

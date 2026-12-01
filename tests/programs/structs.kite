@@ -1,0 +1,56 @@
+struct Point {
+  x: i32,
+  y: i32,
+}
+
+struct Account {
+  id: i64,
+  owner: string,
+  balance: f64,
+  active: bool,
+}
+
+struct Segment {
+  from: Point,
+  to: Point,
+}
+
+fn length_squared(s: Segment) -> i32 {
+  let dx = s.to.x - s.from.x;
+  let dy = s.to.y - s.from.y;
+  dx * dx + dy * dy
+}
+
+fn deposit(account: Account, amount: f64) {
+  account.balance = account.balance + amount;
+}
+
+fn main() {
+  let p = Point { x: 1, y: 2 };
+  let q = p;
+  q.x = 10;
+  println("aliasing: p.x = " + to_string(p.x));
+
+  let acct = Account { owner: "ada", id: 9000000000, balance: 1.5, active: true };
+  deposit(acct, 2.25);
+  print(acct.owner + " ");
+  print_i64(acct.id);
+  print(" ");
+  print_f64(acct.balance);
+  print(" ");
+  print_bool(acct.active);
+  println("");
+
+  let seg = Segment { from: Point { x: 0, y: 0 }, to: Point { x: 3, y: 4 } };
+  println("length squared " + to_string(length_squared(seg)));
+  seg.to.y = 0;
+  println("after move " + to_string(length_squared(seg)));
+
+  let points = [Point { x: 1, y: 1 }, Point { x: 2, y: 4 }];
+  points[1].y = 8;
+  var total = 0;
+  for pt in points {
+    total = total + pt.x * pt.y;
+  }
+  println("dot " + to_string(total));
+}

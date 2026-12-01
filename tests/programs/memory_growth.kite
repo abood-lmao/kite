@@ -1,0 +1,19 @@
+// Allocates well past the first 64 KiB page so the allocator has to call memory.grow.
+
+fn main() {
+  let xs: i64[] = [];
+  for i in 0..200000 {
+    push(xs, i as i64);
+  }
+  var total = 0i64;
+  for x in xs {
+    total = total + x;
+  }
+  print_i64(total);
+  println("");
+  var s = "";
+  for _ in 0..2000 {
+    s = s + "ab";
+  }
+  println(to_string(len(s)));
+}

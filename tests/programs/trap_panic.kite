@@ -1,0 +1,11 @@
+fn check_age(age: i32) -> i32 {
+  if age < 0 {
+    panic("age cannot be negative: " + to_string(age));
+  }
+  age
+}
+
+fn main() {
+  println(to_string(check_age(30)));
+  println(to_string(check_age(-4)));
+}

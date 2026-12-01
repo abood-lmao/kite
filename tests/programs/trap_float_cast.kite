@@ -1,0 +1,6 @@
+fn main() {
+  let big = 3.0e9;
+  print_i64(big as i64);
+  println("");
+  print_i32(big as i32);
+}

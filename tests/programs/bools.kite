@@ -1,0 +1,21 @@
+fn loud(label: string, value: bool) -> bool {
+  print(label + " ");
+  value
+}
+
+fn main() {
+  print_bool(true && false);
+  println("");
+  print_bool(true || false);
+  println("");
+  print_bool(!true == false);
+  println("");
+  print_bool(3 < 4 && 4 <= 4 && 5 > 4 && 5 >= 6);
+  println("");
+  print_bool(loud("a", false) && loud("b", true));
+  println("");
+  print_bool(loud("c", true) || loud("d", true));
+  println("");
+  print_bool(loud("e", true) && loud("f", false) || loud("g", true));
+  println("");
+}

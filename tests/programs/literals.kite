@@ -1,0 +1,12 @@
+fn main() {
+  println(to_string(0xff) + " " + to_string(0b1010) + " " + to_string(1_000_000));
+  print_i64(0xFFFF_FFFF_FFFFi64);
+  println("");
+  print_f64(1_000.5);
+  println("");
+  print_f64(.5);
+  println("");
+  print_f64(2f64);
+  println("");
+  println(to_string(-0x80000000));
+}

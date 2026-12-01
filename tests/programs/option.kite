@@ -1,0 +1,28 @@
+// The Option pattern without generics: one enum per payload type.
+
+enum MaybeInt {
+  Some(i32),
+  None,
+}
+
+fn find(xs: i32[], target: i32) -> MaybeInt {
+  for i in 0..len(xs) {
+    if xs[i] == target {
+      return MaybeInt.Some(i);
+    }
+  }
+  MaybeInt.None
+}
+
+fn unwrap_or(m: MaybeInt, fallback: i32) -> i32 {
+  match m {
+    Some(v) => v,
+    None => fallback,
+  }
+}
+
+fn main() {
+  let xs = [4, 8, 15, 16, 23, 42];
+  println(to_string(unwrap_or(find(xs, 15), -1)));
+  println(to_string(unwrap_or(find(xs, 99), -1)));
+}

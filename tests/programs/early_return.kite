@@ -1,0 +1,47 @@
+fn first_negative(xs: i32[]) -> i32 {
+  for i in 0..len(xs) {
+    if xs[i] < 0 {
+      return i;
+    }
+  }
+  -1
+}
+
+fn sign(n: i32) -> string {
+  if n < 0 {
+    return "minus";
+  } else if n > 0 {
+    return "plus";
+  } else {
+    return "zero";
+  }
+}
+
+fn spin(limit: i32) -> i32 {
+  var n = 0;
+  while true {
+    n = n + 1;
+    if n == limit {
+      return n * 10;
+    }
+  }
+}
+
+fn grade(score: i32) -> string {
+  let letter = if score >= 90 {
+    "A"
+  } else if score >= 80 {
+    "B"
+  } else {
+    return "fail";
+  };
+  "grade " + letter
+}
+
+fn main() {
+  println(to_string(first_negative([3, 4, -1, -7])));
+  println(to_string(first_negative([3, 4])));
+  println(sign(-3) + " " + sign(0) + " " + sign(8));
+  println(to_string(spin(7)));
+  println(grade(95) + ", " + grade(85) + ", " + grade(10));
+}

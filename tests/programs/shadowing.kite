@@ -1,0 +1,19 @@
+fn main() {
+  let x = 1;
+  {
+    let x = "inner";
+    println(x);
+  }
+  println(to_string(x));
+  let y = if x == 1 {
+    let x = 40;
+    x + 2
+  } else {
+    0
+  };
+  println(to_string(y));
+  for x in 0..2 {
+    println("loop " + to_string(x));
+  }
+  println(to_string(x));
+}

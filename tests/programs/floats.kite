@@ -1,0 +1,25 @@
+fn show(label: string, value: f64) {
+  print(label + " = ");
+  print_f64(value);
+  println("");
+}
+
+fn main() {
+  show("sum", 0.1 + 0.2);
+  show("product", 1.5 * 4.0);
+  show("quotient", 1.0 / 3.0);
+  show("int literal as f64", 2 * 1.25);
+  show("exponent", 1.5e3);
+  show("tiny", 2.5e-7);
+  show("negative zero", -0.0);
+  show("inf", 1.0 / 0.0);
+  show("-inf", -1.0 / 0.0);
+  show("nan", 0.0 / 0.0);
+  let nan = 0.0 / 0.0;
+  print_bool(nan == nan);
+  println("");
+  print_bool(nan != nan);
+  println("");
+  print_bool(-0.0 == 0.0);
+  println("");
+}

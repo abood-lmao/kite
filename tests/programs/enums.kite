@@ -1,0 +1,52 @@
+enum Shape {
+  Circle(f64),
+  Rect(f64, f64),
+  Square(f64),
+  Dot,
+}
+
+enum Token {
+  Number(i64),
+  Word(string),
+  Flag(bool),
+  End,
+}
+
+fn area(s: Shape) -> f64 {
+  match s {
+    Circle(r) => 3.0 * r * r,
+    Rect(w, h) => w * h,
+    Square(side) => side * side,
+    Dot => 0.0,
+  }
+}
+
+fn describe(t: Token) -> string {
+  match t {
+    Word(w) => "word " + w,
+    Flag(on) => if on {
+      "flag on"
+    } else {
+      "flag off"
+    },
+    _ => "something else",
+  }
+}
+
+fn main() {
+  let shapes = [Shape.Circle(2.0), Shape.Rect(2.0, 3.5), Shape.Square(1.5), Shape.Dot];
+  for s in shapes {
+    print_f64(area(s));
+    println("");
+  }
+  let tokens = [Token.Number(12345678901), Token.Word("kite"), Token.Flag(false), Token.End];
+  for t in tokens {
+    println(describe(t));
+  }
+  let n = match tokens[0] {
+    Number(v) => v * 2,
+    _ => 0i64,
+  };
+  print_i64(n);
+  println("");
+}

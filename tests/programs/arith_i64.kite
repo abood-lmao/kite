@@ -1,0 +1,21 @@
+fn show(label: string, value: i64) {
+  print(label + " = ");
+  print_i64(value);
+  println("");
+}
+
+fn main() {
+  let max = 9223372036854775807i64;
+  show("max", max);
+  show("max + 1", max + 1);
+  show("big literal", 3000000000);
+  show("mul", 4000000000i64 * 3);
+  show("div", -9000000000i64 / 7);
+  show("rem", -9000000000i64 % 7);
+  show("shl", 1i64 << 40);
+  show("shr", -1024i64 >> 3);
+  show("ushr", -1i64 >>> 60);
+  show("bits", (0xff00i64 | 0x0ff0) & ~0xf000i64);
+  let small: i64 = 5;
+  show("annotated", small * small);
+}

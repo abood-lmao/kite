@@ -1,0 +1,19 @@
+fn main() {
+  let a = -7;
+  print_i64(a as i64);
+  println("");
+  print_i32(4294967297i64 as i32);
+  println("");
+  print_f64(a as f64);
+  println("");
+  print_i32(3.99 as i32);
+  println("");
+  print_i32(-3.99 as i32);
+  println("");
+  print_i64(1e18 as i64);
+  println("");
+  print_f64(9007199254740993i64 as f64);
+  println("");
+  print_f64((1 + 2) as f64 / 2.0);
+  println("");
+}

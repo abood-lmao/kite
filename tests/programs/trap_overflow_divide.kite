@@ -1,0 +1,6 @@
+fn main() {
+  let min = -2147483648;
+  let minus_one = -1;
+  println(to_string(min % minus_one));
+  println(to_string(min / minus_one));
+}

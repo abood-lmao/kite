@@ -1,0 +1,26 @@
+fn show(label: string, value: i32) {
+  println(label + " = " + to_string(value));
+}
+
+fn main() {
+  let big = 2147483647;
+  show("max + 1", big + 1);
+  show("min - 1", -2147483648 - 1);
+  show("mul wrap", 65536 * 65536);
+  show("7 / 2", 7 / 2);
+  show("-7 / 2", -7 / 2);
+  show("7 % 3", 7 % 3);
+  show("-7 % 3", -7 % 3);
+  show("7 % -3", 7 % -3);
+  show("and", 12 & 10);
+  show("or", 12 | 10);
+  show("xor", 12 ^ 10);
+  show("not", ~5);
+  show("shl", 1 << 31);
+  show("shl masks", 1 << 33);
+  show("shr", -16 >> 2);
+  show("ushr", -16 >>> 28);
+  show("precedence", 2 + 3 * 4 - 10 / 5);
+  show("parens", (2 + 3) * 4);
+  show("negate", -(3 - 10));
+}

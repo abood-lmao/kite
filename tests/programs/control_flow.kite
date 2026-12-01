@@ -1,0 +1,55 @@
+fn classify(n: i32) -> string {
+  if n < 0 {
+    "negative"
+  } else if n == 0 {
+    "zero"
+  } else if n < 10 {
+    "small"
+  } else {
+    "large"
+  }
+}
+
+fn main() {
+  for n in [-5, 0, 7, 42] {
+    println(to_string(n) + " is " + classify(n));
+  }
+
+  var i = 0;
+  var odd_sum = 0;
+  while true {
+    i = i + 1;
+    if i > 10 {
+      break;
+    }
+    if i % 2 == 0 {
+      continue;
+    }
+    odd_sum = odd_sum + i;
+  }
+  println("odd sum " + to_string(odd_sum));
+
+  var hits = 0;
+  for x in 0..5 {
+    for y in 0..5 {
+      if y > x {
+        break;
+      }
+      hits = hits + 1;
+    }
+  }
+  println("triangle " + to_string(hits));
+
+  for k in 5..2 {
+    println("never " + to_string(k));
+  }
+  for k in -2..1 {
+    println("k " + to_string(k));
+  }
+
+  let doubled = {
+    let base = 21;
+    base * 2
+  };
+  println("block " + to_string(doubled));
+}

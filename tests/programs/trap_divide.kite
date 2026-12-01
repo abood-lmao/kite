@@ -1,0 +1,8 @@
+fn divide(a: i32, b: i32) -> i32 {
+  a / b
+}
+
+fn main() {
+  println(to_string(divide(10, 2)));
+  println(to_string(divide(1, 0)));
+}

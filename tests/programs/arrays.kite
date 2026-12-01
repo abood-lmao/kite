@@ -1,0 +1,57 @@
+fn sum(xs: i32[]) -> i32 {
+  var total = 0;
+  for x in xs {
+    total = total + x;
+  }
+  total
+}
+
+fn main() {
+  let xs = [3, 1, 4, 1, 5];
+  println("len " + to_string(len(xs)) + " sum " + to_string(sum(xs)));
+  xs[0] = 9;
+  println("first " + to_string(xs[0]));
+
+  let empty: i32[] = [];
+  println("empty " + to_string(len(empty)));
+  for i in 0..100 {
+    push(empty, i * i);
+  }
+  println("grown " + to_string(len(empty)) + " last " + to_string(empty[99]));
+
+  let grid: i32[][] = [];
+  for r in 0..3 {
+    let row: i32[] = [];
+    for c in 0..3 {
+      push(row, r * 3 + c);
+    }
+    push(grid, row);
+  }
+  grid[1][1] = 100;
+  for row in grid {
+    println(to_string(row[0]) + " " + to_string(row[1]) + " " + to_string(row[2]));
+  }
+
+  let wide = [1i64, 2, 3];
+  push(wide, 10000000000);
+  print_i64(wide[3] + wide[0]);
+  println("");
+
+  let floats = [0.5, 0.25];
+  push(floats, 0.125);
+  print_f64(floats[0] + floats[1] + floats[2]);
+  println("");
+
+  let words = ["a", "b"];
+  push(words, "c");
+  println(words[0] + words[1] + words[2]);
+
+  // The loop reads the length once, so elements pushed during iteration are not visited.
+  let growing = [1, 2];
+  var visited = 0;
+  for g in growing {
+    push(growing, g);
+    visited = visited + 1;
+  }
+  println("visited " + to_string(visited) + " of " + to_string(len(growing)));
+}

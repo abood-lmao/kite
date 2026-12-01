@@ -1,0 +1,13 @@
+sum = 0.30000000000000004
+product = 6
+quotient = 0.3333333333333333
+int literal as f64 = 2.5
+exponent = 1500
+tiny = 2.5e-7
+negative zero = -0
+inf = inf
+-inf = -inf
+nan = nan
+false
+true
+true

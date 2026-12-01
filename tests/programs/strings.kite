@@ -1,0 +1,21 @@
+fn main() {
+  let s = "kite";
+  println(s + " has " + to_string(len(s)) + " bytes");
+  println("escapes: tab[\t] quote[\"] backslash[\\]");
+  println("unicode: \u{48}\u{e9}\u{1F600}");
+  println("len of e-acute: " + to_string(len("\u{e9}")));
+  print_bool("abc" == "abc");
+  print_bool("abc" == "abd");
+  print_bool("abc" != "ab");
+  print_bool("" == "");
+  println("");
+  println(substr("hello world", 6, 11));
+  println(to_string(char_at("A", 0)));
+  var built = "";
+  for i in 0..5 {
+    built = built + from_char(97 + i);
+  }
+  println(built);
+  println(from_char(0x3bb) + from_char(0x2603));
+  println(to_string(-2147483648) + " " + to_string(0) + " " + to_string(1234567));
+}

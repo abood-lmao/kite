@@ -1,0 +1,5 @@
+fn main() {
+  print(from_char(0x10FFFF));
+  println("ok");
+  print(from_char(0xD800));
+}

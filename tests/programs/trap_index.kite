@@ -1,0 +1,6 @@
+fn main() {
+  let xs = [1, 2, 3];
+  println("before");
+  print_i32(xs[3]);
+  println("after");
+}
