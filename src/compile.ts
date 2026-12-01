@@ -71,6 +71,12 @@ export function compile(source: string, filename = 'input.kite'): CompileResult 
   };
 }
 
+// Each pass reports its own errors, so they arrive grouped by pass. Readers expect them in
+// source order.
 function failure(diagnostics: Diagnostics): CompileFailure {
+  const files = [...new Set(diagnostics.items.map((item) => item.span.file))];
+  diagnostics.items.sort(
+    (a, b) => files.indexOf(a.span.file) - files.indexOf(b.span.file) || a.span.start - b.span.start,
+  );
   return { ok: false, diagnostics: diagnostics.items, diagnosticsText: diagnostics.render() };
 }
