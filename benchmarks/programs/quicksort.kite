@@ -1,0 +1,46 @@
+fn sort(xs: i32[], lo: i32, hi: i32) {
+  if lo >= hi {
+    return;
+  }
+  let pivot = xs[(lo + hi) / 2];
+  var i = lo;
+  var j = hi;
+  while i <= j {
+    while xs[i] < pivot {
+      i = i + 1;
+    }
+    while xs[j] > pivot {
+      j = j - 1;
+    }
+    if i <= j {
+      let t = xs[i];
+      xs[i] = xs[j];
+      xs[j] = t;
+      i = i + 1;
+      j = j - 1;
+    }
+  }
+  sort(xs, lo, j);
+  sort(xs, i, hi);
+}
+
+fn main() {
+  let n = 200000;
+  let xs: i32[] = [];
+  var seed = 42;
+  for _ in 0..n {
+    seed = seed * 1103515245 + 12345;
+    push(xs, seed >>> 8 & 1048575);
+  }
+  sort(xs, 0, n - 1);
+  var ok = true;
+  for i in 1..n {
+    if xs[i - 1] > xs[i] {
+      ok = false;
+    }
+  }
+  print_bool(ok);
+  print(" ");
+  print_i32(xs[0] + xs[n / 2] + xs[n - 1]);
+  println("");
+}

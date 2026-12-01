@@ -1,0 +1,27 @@
+fn escape(cr: f64, ci: f64, limit: i32) -> i32 {
+  var zr = 0.0;
+  var zi = 0.0;
+  var n = 0;
+  while n < limit && zr * zr + zi * zi <= 4.0 {
+    let t = zr * zr - zi * zi + cr;
+    zi = 2.0 * zr * zi + ci;
+    zr = t;
+    n = n + 1;
+  }
+  n
+}
+
+fn main() {
+  let width = 400;
+  let height = 300;
+  var total = 0;
+  for y in 0..height {
+    for x in 0..width {
+      let cr = x as f64 / width as f64 * 3.5 - 2.5;
+      let ci = y as f64 / height as f64 * 2.0 - 1.0;
+      total = total + escape(cr, ci, 200);
+    }
+  }
+  print_i32(total);
+  println("");
+}

@@ -1,0 +1,17 @@
+fn main() {
+  var s = "";
+  for i in 0..5000 {
+    s = s + from_char(97 + i % 26);
+  }
+  var vowels = 0;
+  for i in 0..len(s) {
+    let c = char_at(s, i);
+    if c == 97 || c == 101 || c == 105 || c == 111 || c == 117 {
+      vowels = vowels + 1;
+    }
+  }
+  print_i32(len(s));
+  print(" ");
+  print_i32(vowels);
+  println("");
+}

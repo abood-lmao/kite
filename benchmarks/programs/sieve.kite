@@ -1,0 +1,20 @@
+fn main() {
+  let n = 2000000;
+  let composite: bool[] = [];
+  for _ in 0..n {
+    push(composite, false);
+  }
+  var count = 0;
+  for i in 2..n {
+    if !composite[i] {
+      count = count + 1;
+      var j = i * 2;
+      while j < n {
+        composite[j] = true;
+        j = j + i;
+      }
+    }
+  }
+  print_i32(count);
+  println("");
+}
