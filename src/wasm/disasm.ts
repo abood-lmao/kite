@@ -10,6 +10,14 @@ const VAL: Record<number, string> = {
 };
 
 export function disassemble(bytes: Uint8Array): string {
+  try {
+    return disassembleModule(bytes);
+  } catch {
+    return ';; malformed wasm module';
+  }
+}
+
+function disassembleModule(bytes: Uint8Array): string {
   const view = new Reader(bytes);
   if (bytes.length < 8 || view.u8() !== 0 || view.u8() !== 0x61 || view.u8() !== 0x73 || view.u8() !== 0x6d) {
     return ';; not a wasm module';
@@ -112,8 +120,9 @@ export function disassemble(bytes: Uint8Array): string {
         const name = funcNames.get(index) ?? `f${index}`;
         const typeIndex = funcTypes[i] ?? 0;
         lines.push(`  (func $${name} (type $${typeIndex})${locals.length ? ` (local ${locals.join(' ')})` : ''}`);
-        lines.push(decodeInstrs(view, bodyEnd, 2));
-        lines.push('  )');
+        const body = decodeInstrs(view, bodyEnd, funcNames);
+        if (body) lines.push(body);
+        lines[lines.length - 1] += ')';
         view.offset = bodyEnd;
       }
     } else if (id === 11) {
@@ -233,10 +242,15 @@ function readInit(view: Reader): string {
   return '(...)';
 }
 
+// Data segments use the text format's string syntax: printable ASCII as is, everything else
+// as a two-digit hex escape.
 function preview(data: Uint8Array): string {
-  const text = new TextDecoder().decode(data);
-  if (/^[\t\n\r\x20-\x7e]*$/.test(text)) return JSON.stringify(text);
-  return Array.from(data, (byte) => byte.toString(16).padStart(2, '0')).join(' ');
+  let out = '"';
+  for (const byte of data) {
+    if (byte >= 0x20 && byte < 0x7f && byte !== 0x22 && byte !== 0x5c) out += String.fromCharCode(byte);
+    else out += `\\${byte.toString(16).padStart(2, '0')}`;
+  }
+  return `${out}"`;
 }
 
 const OP: Record<number, string> = {
@@ -301,14 +315,17 @@ const OP: Record<number, string> = {
   0xb9: 'f64.convert_i64_s',
 };
 
-function decodeInstrs(view: Reader, end: number, indent: number): string {
+function decodeInstrs(view: Reader, end: number, funcNames: Map<number, string>): string {
   const lines: string[] = [];
-  const pad = () => ' '.repeat(indent);
+  let depth = 0;
+  const pad = () => ' '.repeat(4 + depth * 2);
   while (view.offset < end) {
     const opcode = view.u8();
     if (opcode === 0x0b) {
-      lines.push(`${' '.repeat(Math.max(2, indent - 2))}end`);
-      if (indent > 2) indent -= 2;
+      // The last `end` closes the function body itself and has no line in the text format.
+      if (depth === 0) continue;
+      depth -= 1;
+      lines.push(`${pad()}end`);
       continue;
     }
     if (opcode === 0x02 || opcode === 0x03 || opcode === 0x04) {
@@ -316,11 +333,13 @@ function decodeInstrs(view: Reader, end: number, indent: number): string {
       const type = view.u8();
       const label = type === 0x40 ? '' : ` (result ${VAL[type] ?? type.toString(16)})`;
       lines.push(`${pad()}${name}${label}`);
-      indent += 2;
+      depth += 1;
       continue;
     }
     if (opcode === 0x05) {
-      lines.push(`${' '.repeat(Math.max(2, indent - 2))}else`);
+      depth -= 1;
+      lines.push(`${pad()}else`);
+      depth += 1;
       continue;
     }
     if (opcode === 0x41) {
@@ -345,7 +364,9 @@ function decodeInstrs(view: Reader, end: number, indent: number): string {
       continue;
     }
     if (opcode === 0x10) {
-      lines.push(`${pad()}call ${view.u32()}`);
+      const index = view.u32();
+      const name = funcNames.get(index);
+      lines.push(`${pad()}call ${name === undefined ? index : `$${name}`}`);
       continue;
     }
     if (opcode === 0x11) {
