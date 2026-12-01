@@ -196,6 +196,7 @@ export interface FloatExpr extends Node {
 export interface StringExpr extends Node {
   kind: 'string';
   value: string;
+  raw: string;
 }
 
 export interface BoolExpr extends Node {

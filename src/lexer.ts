@@ -1,9 +1,9 @@
 import { Diagnostics } from './diagnostic.js';
 import type { Span } from './span.js';
-import { KEYWORDS, type IntSuffix, type Token, type TokenKind } from './token.js';
+import { KEYWORDS, type Comment, type IntSuffix, type Token, type TokenKind } from './token.js';
 
-export function lex(source: string, file: string, diagnostics: Diagnostics): Token[] {
-  const lexer = new Lexer(source, file, diagnostics);
+export function lex(source: string, file: string, diagnostics: Diagnostics, comments?: Comment[]): Token[] {
+  const lexer = new Lexer(source, file, diagnostics, comments);
   return lexer.tokenize();
 }
 
@@ -17,6 +17,7 @@ class Lexer {
     private readonly source: string,
     private readonly file: string,
     private readonly diagnostics: Diagnostics,
+    private readonly comments?: Comment[],
   ) {}
 
   tokenize(): Token[] {
@@ -120,7 +121,9 @@ class Lexer {
   }
 
   private lineComment(): void {
+    const start = this.mark();
     while (!this.eof() && this.peek() !== '\n' && this.peek() !== '\r') this.bump();
+    this.comments?.push({ text: this.source.slice(start.index, this.index).trimEnd(), span: this.span(start) });
   }
 
   private blockComment(): void {
@@ -134,6 +137,7 @@ class Lexer {
     }
     this.bump();
     this.bump();
+    this.comments?.push({ text: this.source.slice(start.index, this.index).replace(/\r\n?/g, '\n'), span: this.span(start) });
   }
 
   private ident(start: { index: number; line: number; col: number }): void {

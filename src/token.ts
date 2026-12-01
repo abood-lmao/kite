@@ -77,6 +77,11 @@ export interface Token {
   stringValue?: string;
 }
 
+export interface Comment {
+  text: string;
+  span: Span;
+}
+
 export const KEYWORDS: ReadonlyMap<string, TokenKind> = new Map([
   ['fn', 'fn'],
   ['let', 'let'],

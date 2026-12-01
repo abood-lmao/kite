@@ -463,7 +463,13 @@ class Parser {
     }
     if (token.kind === 'string') {
       this.advance();
-      return { kind: 'string', id: freshId(), span: token.span, value: token.stringValue ?? '' };
+      return {
+        kind: 'string',
+        id: freshId(),
+        span: token.span,
+        value: token.stringValue ?? '',
+        raw: token.text.replace(/\r\n?/g, '\n'),
+      };
     }
     if (token.kind === 'true' || token.kind === 'false') {
       this.advance();
