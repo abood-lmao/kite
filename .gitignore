@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+playground/dist/
+playground/node_modules/
+*.tsbuildinfo
+.DS_Store
+*.log
+.vite/
