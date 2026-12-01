@@ -74,11 +74,7 @@ class Scope {
   constructor(readonly parent: Scope | null = null) {}
 
   lookup(name: string): Symbol | undefined {
-    for (let scope: Scope | null = this; scope; scope = scope.parent) {
-      const found = scope.map.get(name);
-      if (found) return found;
-    }
-    return undefined;
+    return this.map.get(name) ?? this.parent?.lookup(name);
   }
 
   shadowsType(name: string): Symbol | undefined {
