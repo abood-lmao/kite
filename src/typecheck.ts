@@ -36,7 +36,7 @@ import {
   type Type,
 } from './types.js';
 import type { IntSuffix } from './token.js';
-import { alignTo } from './util.js';
+import { alignTo, closestName } from './util.js';
 
 export interface TypecheckResult {
   exprTypes: Map<number, Type>;
@@ -929,7 +929,8 @@ class Checker {
         if (structInfo) return { kind: 'struct', name, info: structInfo };
         const enumInfo = this.enums.get(name);
         if (enumInfo) return { kind: 'enum', name, info: enumInfo };
-        this.diagnostics.error(span, 'unknown-type', `unknown type \`${name}\``);
+        const hint = closestName(name, ['i32', 'i64', 'f64', 'bool', 'string', ...this.structs.keys(), ...this.enums.keys()]);
+        this.diagnostics.error(span, 'unknown-type', `unknown type \`${name}\``, hint ? `did you mean \`${hint}\`?` : undefined);
         return ERROR;
       }
     }

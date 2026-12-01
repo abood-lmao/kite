@@ -12,6 +12,7 @@ import { Diagnostics } from './diagnostic.js';
 import { lex } from './lexer.js';
 import { parse } from './parser.js';
 import { PRELUDE_FILE, PRELUDE_SOURCE } from './stdlib/prelude.js';
+import { closestName } from './util.js';
 
 export type BuiltinId =
   | 'print'
@@ -100,8 +101,6 @@ class Resolver {
   private readonly functions: ResolvedFunction[] = [];
   private readonly structs: { symbol: Symbol; decl: StructDecl }[] = [];
   private readonly enums: { symbol: Symbol; decl: EnumDecl }[] = [];
-  private readonly namesInScope: string[] = [];
-
   constructor(private readonly diagnostics: Diagnostics) {}
 
   resolve(program: Program): ResolveResult {
@@ -110,7 +109,6 @@ class Resolver {
       const symbol = this.symbol(builtin.name, 'builtin', false);
       symbol.builtin = builtin.id;
       builtinScope.map.set(builtin.name, symbol);
-      this.namesInScope.push(builtin.name);
     }
 
     const preludeScope = new Scope(builtinScope);
@@ -237,7 +235,7 @@ class Resolver {
         if (expr.name === '<error>') return;
         const symbol = scope.lookup(expr.name);
         if (!symbol) {
-          const hint = this.suggestion(expr.name);
+          const hint = suggestion(expr.name, scope);
           this.diagnostics.error(
             expr.span,
             'undefined-name',
@@ -332,7 +330,6 @@ class Resolver {
       return false;
     }
     scope.map.set(symbol.name, symbol);
-    this.namesInScope.push(symbol.name);
     return true;
   }
 
@@ -341,36 +338,10 @@ class Resolver {
     if (nodeId !== undefined) symbol.nodeId = nodeId;
     return symbol;
   }
-
-  private suggestion(name: string): string | undefined {
-    let best: string | undefined;
-    let bestDistance = 3;
-    const seen = new Set<string>();
-    for (const candidate of this.namesInScope) {
-      if (candidate === name || seen.has(candidate) || candidate === '<error>') continue;
-      seen.add(candidate);
-      const distance = editDistance(name, candidate);
-      if (distance < bestDistance) {
-        best = candidate;
-        bestDistance = distance;
-      }
-    }
-    return best;
-  }
 }
 
-function editDistance(a: string, b: string): number {
-  if (Math.abs(a.length - b.length) > 2) return 3;
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i += 1) {
-    let previous = row[0] ?? 0;
-    row[0] = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const current = row[j] ?? 0;
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      row[j] = Math.min((row[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, previous + cost);
-      previous = current;
-    }
-  }
-  return row[b.length] ?? 3;
+function suggestion(name: string, scope: Scope): string | undefined {
+  const visible: string[] = [];
+  for (let current: Scope | null = scope; current; current = current.parent) visible.push(...current.map.keys());
+  return closestName(name, visible);
 }
